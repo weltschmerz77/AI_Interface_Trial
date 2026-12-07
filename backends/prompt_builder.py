@@ -1,0 +1,22 @@
+"""
+Turns a configuration snapshot into a system prompt. It is generic: it reads
+`prompt_fragments` / `prompt_template` from the settings registry, so new
+prompt-based variables need NO change in this file.
+"""
+from __future__ import annotations
+from settings.schema import SETTINGS
+
+BASE_PROMPT = "You are a helpful conversational assistant."
+
+
+def build_system_prompt(config: dict) -> str:
+    parts = [BASE_PROMPT]
+    for s in SETTINGS:
+        value = config.get(s.key)
+        if s.kind == "select" and s.prompt_fragments:
+            fragment = s.prompt_fragments.get(value, "")
+            if fragment:
+                parts.append(fragment)
+        elif s.kind == "text" and s.prompt_template and value:
+            parts.append(s.prompt_template.format(value=value))
+    return " ".join(parts)
