@@ -1,6 +1,7 @@
 """AI RESPONSE GENERATION using a model running locally in Ollama."""
 from __future__ import annotations
 import os
+import re
 import requests
 from .base import BaseBackend, BackendResult
 
@@ -14,7 +15,7 @@ class OllamaBackend(BaseBackend):
         if not host.startswith("http"):          # Ollama often writes "127.0.0.1:11434"
             host = "http://" + host
         self.host = host.rstrip("/")
-        self.model = os.getenv("OLLAMA_MODEL", "llama3.2")
+        self.model = os.getenv("OLLAMA_MODEL", "qwen3.5:4b")
 
     def status(self):
         """Returns (ok, message). Used by app.py to warn before any chat happens."""
@@ -36,7 +37,11 @@ class OllamaBackend(BaseBackend):
             "model": self.model,
             "messages": [{"role": "system", "content": system_prompt}] + messages,
             "stream": False,
+            "think": False,   # Qwen3.x reasons by default; off = faster, more controlled.
+                              # If Ollama returns an error about 'think', delete this line.
         }
         r = requests.post(f"{self.host}/api/chat", json=payload, timeout=300)
         r.raise_for_status()
-        return BackendResult(text=r.json()["message"]["content"], model=self.model)
+        text = r.json()["message"]["content"]
+        text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()  # safety net
+        return BackendResult(text=text, model=self.model)
