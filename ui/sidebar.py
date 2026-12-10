@@ -1,9 +1,8 @@
-"""FRONTEND: configuration controls. Built entirely from the settings registry."""
+"""FRONTEND: researcher configuration panel (only shown when RESEARCHER_MODE=1)."""
 from __future__ import annotations
 import streamlit as st
 from settings.schema import SETTINGS, CATEGORIES, PLACEHOLDER
 from settings.manager import widget_key
-from experiment_log.logger import get_session_id, new_session_id, log_event
 
 
 def _render_setting(cm, setting):
@@ -24,27 +23,20 @@ def _render_setting(cm, setting):
 
 def render_sidebar(cm, history, backend):
     sb = st.sidebar
-    sb.title("Configuration")
+    sb.title("Researcher panel")
+    sb.caption("Only visible when RESEARCHER_MODE=1. Participants never see this.")
 
     for category in CATEGORIES:
         with sb.expander(category, expanded=True):
             for s in (x for x in SETTINGS if x.category == category):
                 _render_setting(cm, s)
 
-    with sb.expander("Session", expanded=True):
-        c1, c2 = st.columns(2)
-        c1.button("Reset settings", on_click=cm.reset, use_container_width=True)
-        if c2.button("New session", use_container_width=True):
-            log_event("session_end", turns=history.turn_count())
-            history.clear()
-            st.session_state["session_id"] = new_session_id()
-            st.session_state["session_id_input"] = st.session_state["session_id"]
-            log_event("session_start", config=cm.snapshot(), preset=cm.active_preset)
-            st.rerun()
-        st.session_state.setdefault("session_id_input", get_session_id())
-        st.text_input("Session ID", key="session_id_input",
-                      on_change=lambda: st.session_state.update(
-                          session_id=st.session_state["session_id_input"].strip() or get_session_id()),
-                      help="Edit to use a participant code. Applies to later log records.")
+    with sb.expander("Participant data", expanded=True):
+        ss = st.session_state
+        st.write(f"ID: **{ss['participant_id']}**  (visit {ss.get('visit_number')})")
+        st.write(f"Queries so far: **{ss.get('query_count')}**")
+        st.write(f"Revisions so far: **{ss.get('revision_count')}**")
+        st.write(f"Active preset: {cm.active_preset}{' (modified)' if cm.modified else ''}")
+        st.button("Reset settings", on_click=cm.reset)
 
     sb.caption(f"Local model: {backend.model} (via Ollama)")

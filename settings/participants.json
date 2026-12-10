@@ -1,0 +1,8 @@
+{
+  "participants": {
+    "TEST01": {
+      "preset": "default",
+      "password_hash": "pbkdf2_sha256$200000$40af6d5e4711ed211d699044acdf9c9f$abd0a030e62401611a41398d4b4323a6ed34940aedf563f3b3a02ddf6deee920"
+    }
+  }
+}

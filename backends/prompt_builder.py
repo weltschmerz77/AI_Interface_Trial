@@ -6,7 +6,10 @@ prompt-based variables need NO change in this file.
 from __future__ import annotations
 from settings.schema import SETTINGS
 
-BASE_PROMPT = "You are a helpful conversational assistant."
+# Applies to EVERY condition. Short replies are the biggest single speed-up for a local model,
+# because writing time grows with reply length. Edit or delete the second sentence to change it.
+BASE_PROMPT = ("You are a helpful conversational assistant. Keep replies concise, usually under "
+               "150 words, unless the user asks for more detail.")
 
 
 def build_system_prompt(config: dict) -> str:

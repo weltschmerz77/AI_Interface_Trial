@@ -18,7 +18,7 @@ ACTIVE = "active"
 BACKEND_DEPENDENT = "backend_dependent"
 PLACEHOLDER = "placeholder"
 
-CATEGORIES = ["Conversational behaviour"]
+CATEGORIES = ["Conversational behaviour", "Interaction design"]
 
 
 @dataclass(frozen=True)
@@ -45,12 +45,19 @@ SETTINGS: list[Setting] = [
         key="conversational_style", label="Conversational style",
         category="Conversational behaviour", kind="select", default="direct",
         options=("direct", "collaborative", "questioning"),
-        help="Changes the instructions given to the AI about how to talk to you.",
+        help="Changes the instructions given to the AI about how to talk to the participant.",
         prompt_fragments={
-            "direct": "Answer directly and briefly without asking questions back.",
+            "direct": "Answer directly without asking questions back.",
             "collaborative": "Work with the user as a partner, using 'we' language where natural.",
             "questioning": "Ask one thoughtful clarifying question at the end of each reply.",
         },
+    ),
+    Setting(
+        key="autonomy_choices", label="Offer choices after replies",
+        category="Interaction design", kind="select", default="off",
+        options=("off", "on"),
+        help=("ON: after each reply, a second model call proposes 3 follow-up options the "
+              "participant can click, plus a 'No thanks' button. The reply itself is unchanged."),
     ),
 ]
 

@@ -1,24 +1,26 @@
-# AI Interaction Research Interface (minimal version)
+# AI Interaction Research Interface
 
-1. Install Ollama (https://ollama.com) and download a model:  `ollama pull llama3.2`
+## One-time setup
+1. Install Ollama, then `ollama pull qwen3.5:4b`
 2. `pip install -r requirements.txt`
-3. `streamlit run app.py`
+3. Create participants (see below). Nobody can log in until you do.
 
-Use another model: set the environment variable `OLLAMA_MODEL` (e.g. `OLLAMA_MODEL=mistral`).
-Ollama on another address: set `OLLAMA_HOST`.
-Logs: `data/logs/<session_id>.jsonl`.
+## Participants
+    python tools/manage_participants.py add TEST01                 # asks for a password
+    python tools/manage_participants.py generate --count 20 --prefix P --presets default,choices_on
+    python tools/manage_participants.py list
 
-## Files
-- `settings/schema.py`  every setting, defined once (currently only conversational style)
-- `settings/presets.json`  named bundles of settings (currently only "default")
-- `settings/manager.py`  holds current settings in session state; reset
-- `backends/ollama_backend.py`  talks to the local model
-- `backends/prompt_builder.py`  turns settings into the system prompt
-- `conversation/history.py`  stores messages
-- `experiment_log/logger.py`  writes the research log
-- `ui/sidebar.py`, `ui/chat.py`  the screen
-- `app.py`  starts everything
+## Run
+Participants:   streamlit run app.py
+Researcher:     RESEARCHER_MODE=1 streamlit run app.py      (Windows PowerShell: $env:RESEARCHER_MODE="1"; streamlit run app.py)
 
-## Adding a setting
-Add one `Setting(...)` to `SETTINGS` in `settings/schema.py`. For a dropdown that
-changes the AI's wording, give it `prompt_fragments`. Nothing else needs editing.
+Data: data/participants/<ID>.jsonl (one file per participant; also restores their conversation).
+Style check: python tools/check_style.py
+Optional environment variables: OLLAMA_MODEL, OLLAMA_HOST, OLLAMA_NUM_CTX (default 8192), MAX_CONTEXT_CHARS (default 24000).
+
+
+To add participants: **python tools/manage_participants.py list**
+Then set the username and password via terminal, later log in with this detail
+
+To reset password: **python tools/manage_participants.py add TEST01 --preset default**
+To see the current list of participants: **python tools/manage_participants.py list**

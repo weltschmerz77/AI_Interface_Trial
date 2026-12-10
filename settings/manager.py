@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import streamlit as st
-from .schema import SETTINGS, SETTINGS_BY_KEY, DEFAULTS
+from .schema import SETTINGS_BY_KEY, DEFAULTS
 
 PRESET_FILE = Path(__file__).parent / "presets.json"
 _CFG = "config"
@@ -85,5 +85,4 @@ class ConfigManager:
 
     def reset(self):
         self.apply_preset("default")
-        st.session_state["preset_select"] = "default"
         self._on_event("config_reset")

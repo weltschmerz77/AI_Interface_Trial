@@ -1,6 +1,10 @@
 {
   "default": {
-    "description": "All settings at their defaults.",
+    "description": "Control condition: direct style, no choices offered.",
     "values": {}
+  },
+  "choices_on": {
+    "description": "Treatment condition: choices offered after each reply.",
+    "values": {"autonomy_choices": "on"}
   }
 }
